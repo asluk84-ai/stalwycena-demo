@@ -1,4 +1,4 @@
-const DEFAULT_SUPABASE_URL = "https://vabaoqtzfdormytrxlp.supabase.co";
+const DEFAULT_SUPABASE_URL = "https://vabaoqtzfvdormytrxlp.supabase.co";
 
 function normalizeBaseUrl(raw) {
   const cleaned = String(raw || "")
