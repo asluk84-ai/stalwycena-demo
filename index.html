@@ -3911,14 +3911,12 @@
             errEl.classList.add('hidden');
 
             try {
-                const res = await fetch(`${SUPABASE_URL}/functions/v1/verify-demo`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                        'apikey': SUPABASE_ANON_KEY,
-                        'Authorization': `Bearer ${SUPABASE_ANON_KEY}`
-                    },
-                    body: JSON.stringify({ password: val })
+                const res = await fetch('/api/verify-demo', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                  },
+                  body: JSON.stringify({ password: val }),
                 });
 
                 const data = await res.json().catch(() => ({}));
