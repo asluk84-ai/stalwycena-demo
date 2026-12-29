@@ -1,5 +1,13 @@
 const DEFAULT_SUPABASE_URL = "https://vabaoqtzfdormytrxlp.supabase.co";
 
+function normalizeBaseUrl(raw) {
+  const cleaned = String(raw || "").trim().replace(/^\[|\]$/g, "").replace(/\/+$/, "");
+  if (!cleaned.startsWith("https://")) {
+    return DEFAULT_SUPABASE_URL;
+  }
+  return cleaned;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -15,24 +23,39 @@ export default {
         });
       }
 
-      const supabaseUrl = env.SUPABASE_URL || DEFAULT_SUPABASE_URL;
-      const anonKey = env.SUPABASE_ANON_KEY || "";
+      const supabaseUrl = normalizeBaseUrl(env.SUPABASE_URL);
+      const anonKey = String(env.SUPABASE_ANON_KEY || "").trim();
       const bodyText = await request.text();
 
-      const upstream = await fetch(`${supabaseUrl}/functions/v1/verify-demo`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(anonKey ? { apikey: anonKey, Authorization: `Bearer ${anonKey}` } : {}),
-        },
-        body: bodyText,
-      });
+      try {
+        const upstream = await fetch(`${supabaseUrl}/functions/v1/verify-demo`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(anonKey ? { apikey: anonKey, Authorization: `Bearer ${anonKey}` } : {}),
+          },
+          body: bodyText,
+        });
 
-      const responseText = await upstream.text();
-      return new Response(responseText, {
-        status: upstream.status,
-        headers: { "Content-Type": "application/json" },
-      });
+        const responseText = await upstream.text();
+        return new Response(responseText, {
+          status: upstream.status,
+          headers: { "Content-Type": "application/json" },
+        });
+      } catch (err) {
+        return new Response(
+          JSON.stringify({
+            ok: false,
+            error: "Upstream fetch failed",
+            target: supabaseUrl,
+            details: err instanceof Error ? err.message : String(err),
+          }),
+          {
+            status: 502,
+            headers: { "Content-Type": "application/json" },
+          }
+        );
+      }
     }
 
     return env.ASSETS.fetch(request);
