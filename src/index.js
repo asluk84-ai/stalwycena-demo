@@ -1,7 +1,10 @@
 const DEFAULT_SUPABASE_URL = "https://vabaoqtzfdormytrxlp.supabase.co";
 
 function normalizeBaseUrl(raw) {
-  const cleaned = String(raw || "").trim().replace(/^\[|\]$/g, "").replace(/\/+$/, "");
+  const cleaned = String(raw || "")
+    .trim()
+    .replace(/^\[|\]$/g, "")
+    .replace(/\/+$/, "");
   if (!cleaned.startsWith("https://")) {
     return DEFAULT_SUPABASE_URL;
   }
