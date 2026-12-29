@@ -27,16 +27,21 @@ export default {
       }
 
       const supabaseUrl = normalizeBaseUrl(env.SUPABASE_URL);
-      const anonKey = String(env.SUPABASE_ANON_KEY || "").trim();
+      const secretKey = String(env.SUPABASE_ANON_KEY || "").trim();
       const bodyText = await request.text();
+
+      const headers = {
+        "Content-Type": "application/json",
+      };
+      if (secretKey) {
+        headers.apikey = secretKey;
+        headers.Authorization = `Bearer ${secretKey}`;
+      }
 
       try {
         const upstream = await fetch(`${supabaseUrl}/functions/v1/verify-demo`, {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(anonKey ? { apikey: anonKey, Authorization: `Bearer ${anonKey}` } : {}),
-          },
+          headers,
           body: bodyText,
         });
 
