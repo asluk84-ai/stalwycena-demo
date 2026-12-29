@@ -1,0 +1,7 @@
+const res = await fetch('/api/verify-demo', {
+  method: 'POST',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ password: val }),
+});
