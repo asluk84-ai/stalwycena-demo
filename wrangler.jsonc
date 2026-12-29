@@ -1,7 +1,9 @@
-const res = await fetch('/api/verify-demo', {
-  method: 'POST',
-  headers: {
-    'Content-Type': 'application/json',
-  },
-  body: JSON.stringify({ password: val }),
-});
+{
+  "name": "stalwycena-demo",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS"
+  }
+}
